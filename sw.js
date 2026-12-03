@@ -1,4 +1,4 @@
-const C='ts-v1',F=['index.html','style.css','app.js','extras.js','extras2.js','icon.svg','manifest.json'];
+const C='ts-v3',F=['index.html','style.css','app.js','extras.js','extras2.js','extras3.js','extras4.js','qrcode.js','icon.svg','manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.url.includes('api.php'))return;

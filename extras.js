@@ -1,5 +1,5 @@
 /* TREND STORE: qo'shimcha funksiyalar (filtr, taqqoslash, tezkor buyurtma, sharhlar, tillar va h.k.) */
-const CFG={free:200000,tg:'trendstore_admin',phone:'+998901234567',warrantyDays:14};
+const CFG={free:200000,tg:'trendstore_admin',phone:'+998901234567',warrantyDays:14,hours:'09:00–21:00'};
 const X={f:{cat:'',min:'',max:'',sale:false,stock:false},cmp:JSON.parse(localStorage.cmp||'[]'),rv:JSON.parse(localStorage.rv||'[]'),rvc:{},star:0,today:null,viewers:8+Math.floor(Math.random()*8),
  lang:(new URLSearchParams(location.search).get('lang')||localStorage.lang||'uz')};
 if(!['uz','ru','en'].includes(X.lang))X.lang='uz';
