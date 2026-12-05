@@ -1,0 +1,4 @@
+# Env and local configuration files must never be served
+<FilesMatch "^\.(env|git|htaccess)">
+  Require all denied
+</FilesMatch>

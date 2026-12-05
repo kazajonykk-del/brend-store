@@ -44,3 +44,61 @@ Yangi fayl: extras4.js (index.html ga ulangan, sw.js keshiga qo'shilgan).
 4. Ombor (sayt va admin): "Faqat kam qolganlar (≤ 3 dona)" filtri; Ombor CSV va Buyurtmalar CSV (Excelda ochiladi). Admin > Tovarlar da ham filtr bor.
 5. Demo tozalash: sayt Ombor sahifasida va Admin > Sozlamalar > "Reset Demo Data" (api: reset_demo): buyurtmalar, sharhlar, so'rovlar, Demo Mijoz o'chadi, ombor qoldig'i boshlang'ich holatga qaytadi.
 Qo'shimcha: extras3.js dagi AI o'lcham maslahatchisi ko'rinmayotgan edi (window.D xatosi) - tuzatildi.
+
+--- v10: AI funksiyalar ---
+Yangi fayllar: ai.php (server), extras5.js (sayt). O'zgargan: config.php, api.php, admin.html, database.sql, setup.php, style.css, index.html, sw.js.
+1. config.php da AI_KEY ni to'ldiring (Gemini: aistudio.google.com/apikey, bepul limit bor; yoki AI_PROVIDER='openai' + AI_MODEL='gpt-4o-mini').
+   Virtual try-on uchun FASHN_KEY (fashn.ai). Kalit bo'sh bo'lsa, tegishli tugmalar saytda ko'rinmaydi.
+   Agar hosting API ga ulana olmasa, AI_BASE ga proksi manzilini yozing.
+2. Baza avtomatik yangilanadi (products: status, seller_id, tags, descr_ru, mod_note; ai_usage jadvali). Eski bazada setup.php ni qayta oching.
+3. Sotuvchi: admin.html > "Mening tovarlarim" > nom, narx, rasm. AI tavsif (uz/ru), teg, kategoriya yozadi va rasmni tekshiradi:
+   - hammasi yaxshi + avto-tasdiqlash yoqiq  -> status active (darhol saytda)
+   - fon toza emas / suv belgisi / AI ishlamadi / qo'lda tasdiqlash yoqiq -> pending (admin: "Moderatsiya")
+   - taqiqlangan narsa yoki xira rasm -> rejected (rasm serverda saqlanmaydi)
+   Avto-tasdiqlash: admin > Sozlamalar.
+4. Admin > Tovarlar > Yangi tovar: "AI yozib bersin" tugmasi.
+5. Sayt: AI konsultant (💬, matn va 🎤 ovoz), "Rasm orqali qidirish", "Siz uchun tavsiyalar", mahsulot oynasida "Bu bilan yaxshi mos keladi" va "Virtual kiyib ko'rish" (kurtka, hoodie, shim, futbolka, sport kiyimlari).
+6. Xarajat nazorati: ai.php dagi kunlik limitlar config.php > AI_LIMITS.
+Eslatma: yetkazib berish narxlari ai.php > storeInfo() ichida extras.js dagi REG bilan bir xil saqlanishi kerak.
+
+--- v11: AI boshqaruvchi, rollar, yangi dizayn ---
+Yangi fayllar: agent.php (AI agent), theme.css (yangi ko'rinish). O'zgargan: ai.php, api.php, admin.html, extras5.js, app.js, config.php, index.html.
+ROLLAR (admin.html bitta panel, menyu rolga qarab o'zgaradi):
+  admin   = texnik: Tizim (tekshiruv, AI ulanishi), Sozlamalar, Bannerlar, Xodimlar. Biznes ishlarini AI va boss qiladi.
+  boss    = egasi: AI markaz, boshqaruv paneli, hisobotlar, tovarlar, narx qarorlari, xodimlar (menejer/sotuvchi qo'shadi), AI mustaqillik darajasi.
+  manager = operator: AI markaz (narxdan tashqari takliflar), buyurtmalar (holat), moderatsiya, ombor, sharhlar, mijozlar.
+  seller  = sotuvchi: faqat o'z tovarlari va o'z tovarlari bor buyurtmalar; tannarxni ko'rmaydi.
+  Birinchi kirish: admin (901234567 / admin123, DARHOL almashtiring) > Xodimlar > Boss qo'shing. Boss o'z jamoasini o'zi qo'shadi.
+AI BOSHQARUVCHI (agent.php, "AI markaz"):
+  O'zi bajaradi (qaytarib bo'ladi): sotuvchi tovarini tekshirib chiqarish/rad etish, spam va haqoratli sharhni yashirish.
+  Faqat taklif qiladi (xodim tasdiqlaydi): chegirma (faqat boss), qayta buyurtma, 24 soatdan oshgan buyurtmalar, salbiy sharhga javob.
+  Kunlik xulosa (Telegramga ham boradi, TG_TOKEN/TG_CHAT to'ldirilsa), boss uchun "AI bilan suhbat" (biznes savollari).
+  Ishga tushishi: panel ochilganda (soatiga bir marta) yoki cron: */30 * * * * curl -s "https://SAYT/ai.php?a=agent_run&token=AGENT_TOKEN"
+  Rejim: AI markaz > "AI qanchalik mustaqil ishlasin?" (0 o'chiq, 1 faqat taklif, 2 xavfsiz ishlarni o'zi qiladi).
+KARTALARDA AI: sayt kartasida "AI maslahat" (tovar haqida, o'lcham, savol berish tugmalari), admin tovar/buyurtma/sharh kartasida "✦ AI" (tahlil, tayyor xabar, tavsifni qo'llash).
+KO'RINISH: theme.css style.css dan keyin ulangan. Eski ko'rinishga qaytish uchun index.html dan theme.css qatorini olib tashlang.
+Tizim > "AI ulanishini tekshirish" tugmasi kalit va model nomini sinaydi. Xato bo'lsa config.php > AI_MODEL ni yangilang.
+XAVFSIZLIK: kalitlarni faqat config.php da saqlang, api.php yoki JS ichiga yozmang. Ochiq joyga tushgan kalitni darhol almashtiring.
+
+--- v12: liquid glass + sotuvchilar ---
+glass.css (index.html va admin.html ga ulangan): kartochkalar, oynalar, AI chat va admin kartalari "suyuq shisha" ko'rinishida (xira orqa fon, yaltiroq chekka, hover da yorug'lik chizig'i, tungi/kunduzgi rejim). Olib tashlash: <link ... glass.css> qatorini o'chiring.
+Sotuvchilar: setup.php endi demo boshliq, menejer va 3 sotuvchi yaratadi va tovarlarni kategoriya bo'yicha ularga taqsimlaydi; saytdagi kartada sotuvchi nomi ko'rinadi.
+  Boshliq 901111111/boss123, Menejer 902222222/manager123, Sotuvchilar 903333333 (Sardor Kiyim), 904444444 (Dilnoza Style), 905555555 (Aziz Sport) / seller123.
+AI: `.env` fayli > AI_KEY to'ldirilgan, model gemini-3.5-flash-lite (eski gemini-2.5-flash yangi foydalanuvchilarga yopilgan). Admin > Tizim > "AI ulanishini tekshirish".
+
+--- v13: iPhone uslubidagi liquid glass ---
+glass.css qayta yozildi: butun sayt va admin panel (kartochkalar, nav, pastki menyu, tugma, chip, input, oyna, chat, footer, jadval) shisha ko'rinishida; iOS ko'k rangi, SF shrifti, spring animatsiya, mobil pastki-oyna (bottom sheet), tungi/kunduzgi rejim, AI tugmalarida rangli yorug'lik.
+
+--- v14 ---
+Karton/qog'ozga o'xshash ko'rinish olib tashlandi: polaroid ramkali rasmlar, qiyshiq teglar, qattiq soyalar, qora chiziqlar, tekis rangli slaydlar. Slaydlar endi gradient shisha, rasmlar yumaloq va yengil soyali (glass.css oxirida).
+
+--- v15: omborchi va kuryer rollari ---
+Rollar: admin (texnik) | boss (egasi) | manager (operator) | seller (o'z tovari) | omborchi (tovar qabul qiluvchi) | kuryer (yetkazuvchi) | customer.
+Omborchi: «Tovar qabul qilish» sahifasi: tovarni tanlab nechta kelganini, kimdan kelganini yozadi, ombor avtomatik ko'payadi va kirim jurnalga tushadi (kim, qachon, nechta). Tez tugayotgan tovarlar tepada chiqadi.
+Kuryer: «Yetkazish» sahifasi: menejer buyurtmani «Yo'lda» qilgach u yerda chiqadi; kuryer «Olaman» deydi, mijozga qo'ng'iroq qiladi, xaritada manzilni ochadi, «Yetkazildi» bosadi. Bugungi yig'ilgan naqd summa ko'rinadi. Menejer/boss kuryerni o'zi ham tayinlay oladi.
+Demo: Omborchi 906666666/ombor123; Kuryerlar 907777777 va 908888888 / kuryer123.
+Xodim qo'shish: Xodimlar sahifasi (admin hammasini, boss menejer/sotuvchi/omborchi/kuryerni qo'shadi). Bazani yangilash uchun setup.php ni qayta oching.
+
+--- Kalitlar (.env) ---
+Barcha kalitlar (AI_KEY, TG_TOKEN, FASHN_KEY, DB_PASS...) FAQAT .env faylida turadi. .env GitHub ga chiqmaydi (.gitignore), saytdan ochilmaydi (.htaccess).
+Yangi kompyuter/hosting: .env.example ni .env nomiga ko'chiring va qiymatlarni yozing. Hostingga .env ni qo'lda (FTP) yuklang.

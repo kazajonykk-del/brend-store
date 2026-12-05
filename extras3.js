@@ -49,6 +49,6 @@ n.innerHTML=`<i style="background-image:url(img/${p.images[0]||'none.jpg'})"></i
 setInterval(spShow,11000);setTimeout(spShow,5000);
 /* ---------- 6. Web / Mobile almashtirgich ---------- */
 function mobTog(){let o=$('#mobv');if(o){o.remove();document.body.style.overflow='';return}o=document.createElement('div');o.id='mobv';o.innerHTML=`<div class="ph"><i class="nt"></i><iframe src="${location.pathname}?m=1"></iframe></div>`;o.onclick=e=>{if(e.target==o)mobTog()};document.body.appendChild(o);document.body.style.overflow='hidden';document.querySelector('#mtg').textContent='🖥 Web'}
-if(!EMB){const b=document.createElement('button');b.id='mtg';b.textContent='📱 Mobile';b.onclick=()=>{if($('#mobv')){mobTog();b.textContent='📱 Mobile'}else mobTog()};document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(b))}
+if(!EMB){const b=document.createElement('button');b.id='mtg';b.textContent='Telefon ko‘rinishi';b.onclick=()=>{if($('#mobv')){mobTog();b.textContent='Telefon ko‘rinishi'}else mobTog()};document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(b))}
 /* ---------- ilovaga ulash ---------- */
 (function(){const a=window.xAfter;window.xAfter=function(){a&&a.apply(this,arguments);try{sgInject();trkInject()}catch(e){}}})();

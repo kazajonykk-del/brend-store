@@ -1,0 +1,166 @@
+/* TREND STORE: qo'lda chizilgan ko'rinish.
+   Qog'oz fon, qalin siyoh chiziqlar, qattiq (xira emas) soyalar, shtamp teglar, serif sarlavhalar.
+   style.css dan KEYIN ulanadi va faqat ko'rinishni o'zgartiradi. */
+
+:root{
+  --bg:#17140f;--pn:#201c15;--ln:#51483a;--ch:#2b261d;--tx:#f1e9d8;--mu:#a99d87;
+  --bl:#d1501f;--cy:#e9b44c;--gr:#9bbf7e;--ro:#e2573a;
+  --ink:#f1e9d8;--shadow:#000;--paper-hi:#f4ede0;
+  --serif:'Fraunces','Iowan Old Style',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+html[data-theme=light],:root[data-theme=light],[data-theme=light]{
+  --bg:#f2ecdf;--pn:#fbf7ee;--ln:#231d15;--ch:#e8dfcc;--tx:#231d15;--mu:#6b6252;
+  --bl:#b8431f;--cy:#7a4e00;--gr:#4a6b3a;--ro:#c23a1d;
+  --ink:#231d15;--shadow:#231d15;--paper-hi:#fffdf7;
+}
+
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.5;
+  background-color:var(--bg);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .35  0 0 0 .07 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+h1,h2,h3,h4,.brand{font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
+::selection{background:var(--bl);color:#fff}
+
+/* ---------- yuqori panel: kapsula emas, oddiy chiziq ---------- */
+.mock.nav{border:0;border-bottom:1.5px solid var(--ln);border-radius:0;background:var(--bg);padding:14px 0;margin:0 auto;gap:12px;box-shadow:none;top:0;animation:none}
+.nav .logo{width:42px;height:42px;border-radius:3px;background:var(--bl);color:#fff;font:600 15px var(--mono);border:1.5px solid var(--ln);box-shadow:3px 3px 0 var(--shadow);transform:rotate(-4deg);transition:transform .2s}
+.nav .logo:hover{transform:rotate(3deg)}
+.nav .brand{font-size:26px;font-weight:800;letter-spacing:.01em}
+.hi{font-size:14px;color:var(--mu)}.hi b{color:var(--tx);font-weight:600}
+.mock:not(.nav){border:1.5px solid var(--ln);border-radius:6px;background:var(--pn);animation:none}
+
+/* ---------- tugmalar ---------- */
+.chip{background:transparent;border:1.5px solid var(--ln);border-radius:5px;padding:8px 16px;color:var(--tx);font-weight:500;transition:transform .12s,box-shadow .12s,background .15s}
+.chip:hover{filter:none;background:var(--ch)}
+.chip.blue{background:var(--bl);color:#fff;border-color:var(--ln);box-shadow:3px 3px 0 var(--shadow)}
+.chip.blue:hover{background:var(--bl);transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shadow)}
+.chip.blue:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.chip.line{border:1.5px solid var(--tx)}
+.chip.sm{padding:3px 10px;font-size:13px}
+.chip.on{background:var(--ro);border-color:var(--ln);color:#fff}
+.btn{border:1.5px solid var(--ln);border-radius:5px;background:var(--bl);color:#fff;padding:13px 16px;font-weight:600;letter-spacing:.01em;box-shadow:4px 4px 0 var(--shadow);transition:transform .12s,box-shadow .12s}
+.btn:hover{filter:none;transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--shadow)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}
+.btn.ro{background:var(--ro)}
+.btn.g,.btn.ghost{background:transparent;color:var(--tx)}
+input,select,textarea{background:var(--pn);border:1.5px solid var(--ln);border-radius:5px;padding:10px 14px;color:var(--tx)}
+input:focus,select:focus,textarea:focus{border-color:var(--bl);box-shadow:3px 3px 0 var(--bl)}
+.chips{gap:8px;padding:6px 3px 16px}
+.chips .chip{border-radius:5px}
+
+/* ---------- sarlavhalar: markerdek chizilgan ---------- */
+h3.t{display:inline-block;font-size:26px;margin:14px 0 18px;padding:0 4px;
+  background:linear-gradient(transparent 60%,color-mix(in srgb,var(--cy) 38%,transparent) 60%)}
+.sp>h3.t{margin-bottom:6px}
+
+/* ---------- bosh banner ---------- */
+.hero{border-radius:6px;border:1.5px solid var(--ln);box-shadow:7px 7px 0 var(--shadow);margin:22px 0 34px;animation:none}
+.sl{padding:40px 56px}
+.sl:nth-child(4n+1){background:#b8431f!important}
+.sl:nth-child(4n+2){background:#35502f!important}
+.sl:nth-child(4n+3){background:#27303f!important}
+.sl:nth-child(4n+4){background:#8a5a00!important}
+.tx h2{font-size:clamp(30px,4.4vw,56px);line-height:1.02;color:#fffaf0;font-weight:800}
+.tx p{color:#f3e9d2;font-size:18px}
+.bdg{background:transparent;border:1.5px dashed #fffaf0;border-radius:3px;padding:3px 12px;font:500 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#fffaf0;transform:rotate(-2deg)}
+.tx .btn.cta{background:#fffaf0;color:#231d15;width:auto;padding:12px 24px;border-color:#231d15;box-shadow:4px 4px 0 #0007}
+.pic{border-radius:3px!important;border:9px solid #fffaf0;border-bottom-width:30px;transform:rotate(2deg)!important;box-shadow:6px 8px 0 #0006!important;opacity:1!important}
+.sl.act .pic{transform:rotate(2deg)!important}
+.arw{border-radius:3px;background:#fffaf0;color:#231d15;border:1.5px solid #231d15;width:40px;height:40px;font-size:22px}
+.arw:hover{background:var(--cy)}
+.dots i{border-radius:2px;background:#fffaf066;height:6px}.dots i.on{background:#fffaf0}
+
+/* ---------- tovar kartalari ---------- */
+.g{gap:22px}
+.pc{background:var(--pn);border:1.5px solid var(--ln);border-radius:6px;padding:10px;gap:8px;animation:none;transition:transform .15s,box-shadow .15s}
+.pc:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--shadow)}
+.pc .im{border-radius:3px;border:1.5px solid var(--ln);background-color:var(--ch);height:240px}
+.pc .nm{font-family:var(--serif);font-weight:600;font-size:17px;line-height:1.2;margin-top:2px}
+.pc small{font-size:13px}
+.pr{font-family:var(--mono);font-weight:500;font-size:16px;letter-spacing:-.02em}
+.old{font-family:var(--mono);font-size:12px;opacity:.7}
+.out{color:var(--ro)}.low{color:var(--bl);font-weight:600}
+.tg{border-radius:2px;padding:2px 8px;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1.5px solid var(--ln);transform:rotate(-2.5deg);box-shadow:2px 2px 0 var(--shadow);display:inline-block;margin-right:4px}
+.tg.r{background:var(--ro);color:#fff}.tg.c{background:var(--gr);color:#14110c}.tg.a{background:var(--cy);color:#14110c}
+.im .chip.sm{background:var(--paper-hi);color:#231d15;border-color:#231d15}
+.im .chip.sm.on{background:var(--ro);color:#fff}
+.hs{gap:16px;padding:4px 4px 14px}
+
+/* ---------- oyna (modal) ---------- */
+#md{background:rgba(20,15,8,.62)}
+.sheet{border:1.5px solid var(--ln);border-radius:8px;background:var(--bg);box-shadow:10px 10px 0 var(--shadow);animation:none}
+.sheet h2{font-size:30px}
+.big,.th>*{border-radius:3px;border:1.5px solid var(--ln)}
+.det{gap:28px}
+
+/* ---------- savat paneli, pastki qism ---------- */
+#bar .fb{border:1.5px solid var(--ln);border-radius:6px;background:var(--bl);color:#fff;box-shadow:5px 5px 0 var(--shadow);animation:none}
+.ft{border-top:1.5px dashed var(--ln);margin-top:56px;padding-top:36px}
+.ft h4{font-size:18px}
+.ft a:hover{color:var(--bl);text-decoration:underline wavy;text-underline-offset:4px}
+.st,.stats .st{border:1.5px solid var(--ln);border-radius:6px;background:var(--pn);animation:none}
+
+/* ---------- AI: konsultant ---------- */
+#aibtn{left:18px;bottom:96px;width:auto;height:auto;border-radius:5px;border:1.5px solid var(--ln);background:var(--bl);color:#fff;
+  padding:11px 16px 11px 13px;gap:9px;font:600 14px Inter,sans-serif;box-shadow:4px 4px 0 var(--shadow);transform:rotate(-1.5deg);transition:transform .15s,box-shadow .15s}
+#aibtn:hover{transform:rotate(0) translate(-1px,-1px);box-shadow:5px 5px 0 var(--shadow)}
+#aibtn svg{width:20px;height:20px;flex:none}
+#aibtn span{position:static;background:none;color:inherit;font:inherit;padding:0;border-radius:0}
+#aicht{border:1.5px solid var(--ln);border-radius:8px;box-shadow:8px 8px 0 var(--shadow);background:var(--bg)}
+#aicht .aih{background:var(--pn);border-bottom:1.5px solid var(--ln)}
+#aicht .aih b{font-family:var(--serif);font-size:18px}
+.aim{border-radius:6px;font-size:15px}
+.aim.a{background:var(--pn);border:1.5px solid var(--ln);border-bottom-left-radius:0}
+.aim.u{background:var(--bl);color:#fff;border:1.5px solid var(--ln);border-bottom-right-radius:0}
+.aip{border-radius:5px;border:1.5px solid var(--ln);background:var(--paper-hi);color:#231d15}
+.aip i{border-radius:3px}.aip small{color:#6b6252}.aip em{color:#8a3a00}
+#aicht .aif{background:var(--pn);border-top:1.5px solid var(--ln)}
+#aimic svg{width:18px;height:18px}
+#aimic.on{background:var(--ro);color:#fff}
+.aisr .chip svg{width:18px;height:18px}
+.aiprev i{border-radius:3px;border:1.5px solid var(--ln)}
+.aitry{background:var(--ink)!important;color:var(--bg)!important}
+.aiout{border-radius:3px;border:1.5px solid var(--ln)}
+
+/* kartadagi "AI maslahat" havolasi (matn qatorida, rasm ustida emas) */
+.im{position:relative}
+.stk{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:24px}
+.ailn{background:none;border:0;border-bottom:1.5px dashed var(--bl);padding:0 0 1px;color:var(--bl);font:600 12px Inter,sans-serif;display:inline-flex;gap:4px;align-items:center;cursor:pointer;white-space:nowrap}
+.ailn:hover{color:var(--tx);border-bottom-style:solid}
+.ailn svg{width:12px;height:12px}
+.pc .sp{flex-wrap:nowrap;align-items:flex-end;gap:8px;margin-top:auto}
+.pbox{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.pbox .pr{font-size:16px}.pbox .old{font-size:12px;margin-top:2px}
+.aihelp{display:flex;flex-direction:column;gap:12px}
+.aihelp .lead{font-family:var(--serif);font-size:20px;line-height:1.3}
+.aihelp dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}.aihelp dt{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--mu);padding-top:3px}.aihelp dd{margin:0}
+.aihelp .qs{display:flex;flex-wrap:wrap;gap:8px}
+
+@media(max-width:700px){
+  .sl{padding:26px 20px 46px}.hero{box-shadow:4px 4px 0 var(--shadow)}
+  #aibtn{bottom:104px}#aibtn span{display:none}#aibtn{padding:12px}
+  .mock.nav{padding:10px 0}.nav .brand{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v11 tuzatishlar */
+.trk{margin:0!important}
+.tx{background:none!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.live{background:var(--pn);border:1.5px solid var(--ln);border-radius:5px;font-size:14px;box-shadow:3px 3px 0 var(--shadow)}
+.live .cd,.cd{border-radius:3px!important;font-family:var(--mono)}
+#mtg{top:auto!important;bottom:24px!important;right:84px!important;border-radius:5px!important;background:var(--pn)!important;color:var(--tx)!important;border:1.5px solid var(--ln)!important;box-shadow:3px 3px 0 var(--shadow)!important;font-size:13px!important}
+.ft .cols{gap:28px}
+.pr,.old{white-space:nowrap}
+.chk,.live+*,label.chip{border-radius:5px}
+@media(max-width:700px){.mock.nav{padding:10px 14px}#mtg{display:none!important}}
+.aiask{background:transparent!important;color:var(--tx)!important}
+
+/* kartochka umumiy tartibi */
+.pc{position:relative}
+.pc .nm{min-height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc .im{height:auto;aspect-ratio:4/5;min-height:0}
+.pc>small:not(.stk small){line-height:1.3}
+@media(max-width:700px){.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pc{padding:8px}.pc .nm{font-size:15px}.ailn{font-size:11px}.pbox .pr{font-size:14px}}
+.pc .nm{min-height:0}
+.stk small{white-space:nowrap}
+@media(max-width:700px){.stk{flex-wrap:wrap;row-gap:3px}.pc .nm{min-height:2.3em}}

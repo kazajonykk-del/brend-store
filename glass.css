@@ -1,0 +1,209 @@
+/* TREND STORE: iPhone (iOS) uslubidagi liquid glass. Butun sayt va admin panel.
+   theme.css va style.css dan KEYIN ulanadi. O'chirish: index.html / admin.html dagi glass.css qatorini olib tashlang. */
+
+:root{
+  --bg:#06080f;--pn:rgba(255,255,255,.08);--ch:rgba(255,255,255,.1);--ln:rgba(255,255,255,.2);
+  --tx:#f5f5f7;--mu:#a1a1a8;
+  --bl:#0a84ff;--cy:#64d2ff;--gr:#30d158;--ro:#ff453a;--am:#ffd60a;--rd:#ff453a;
+  --shadow:rgba(0,0,0,.45);--ink:#f5f5f7;
+  --serif:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;
+  --mono:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;
+  --g-fill:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.06) 50%,rgba(255,255,255,.12));
+  --g-spec:radial-gradient(120% 65% at 0% 0%,rgba(255,255,255,.22),transparent 48%);
+  --g-rim:linear-gradient(145deg,rgba(255,255,255,.85),rgba(255,255,255,.06) 38%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.55));
+  --g-in:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 24px rgba(255,255,255,.05);
+  --g-drop:0 14px 38px rgba(0,0,0,.42);
+  --g-blur:blur(24px) saturate(180%) brightness(1.06);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+[data-theme=light],html[data-theme=light]{
+  --bg:#eaf0fb;--pn:rgba(255,255,255,.55);--ch:rgba(255,255,255,.6);--ln:rgba(255,255,255,.85);
+  --tx:#1d1d1f;--mu:#6e6e73;--bl:#007aff;--cy:#32ade6;--gr:#34c759;--ro:#ff3b30;--am:#ff9f0a;--rd:#ff3b30;
+  --shadow:rgba(60,80,140,.25);--ink:#1d1d1f;
+  --g-fill:linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.34) 50%,rgba(255,255,255,.6));
+  --g-spec:radial-gradient(120% 65% at 0% 0%,rgba(255,255,255,.95),transparent 50%);
+  --g-rim:linear-gradient(145deg,#fff,rgba(255,255,255,.35) 40%,rgba(255,255,255,.3) 60%,rgba(255,255,255,.95));
+  --g-in:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(80,100,160,.1),inset 0 0 22px rgba(255,255,255,.35);
+  --g-drop:0 14px 34px rgba(70,90,150,.22);
+}
+
+html{-webkit-tap-highlight-color:transparent}
+body{font-family:var(--serif);color:var(--tx);letter-spacing:-.005em;
+  background:radial-gradient(90% 60% at 15% 0%,#12255a 0,transparent 60%),radial-gradient(80% 60% at 100% 10%,#3a1466 0,transparent 55%),radial-gradient(90% 70% at 70% 100%,#06424a 0,transparent 60%),#06080f;
+  background-attachment:fixed;background-size:auto}
+[data-theme=light] body{background:radial-gradient(90% 60% at 10% 0%,#cfe0ff 0,transparent 60%),radial-gradient(80% 60% at 100% 8%,#f1d6ff 0,transparent 55%),radial-gradient(90% 70% at 70% 100%,#c9f2ee 0,transparent 60%),#eef2fb;background-attachment:fixed}
+h1,h2,h3,h4,.brand{font-family:var(--serif);font-weight:700;letter-spacing:-.025em}
+::selection{background:var(--bl);color:#fff}
+
+/* jonli rangli dog'lar: shisha orqasida ko'rinadi */
+body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;
+  background:radial-gradient(30% 26% at 14% 22%,rgba(10,132,255,.5),transparent 70%),radial-gradient(28% 26% at 86% 16%,rgba(191,90,242,.45),transparent 70%),radial-gradient(34% 30% at 76% 84%,rgba(48,209,200,.36),transparent 70%),radial-gradient(30% 26% at 10% 86%,rgba(255,69,58,.3),transparent 70%);
+  animation:gdrift 26s ease-in-out infinite alternate}
+[data-theme=light] body::before{opacity:.65}
+@keyframes gdrift{to{transform:translate3d(3%,-2.5%,0) scale(1.08)}}
+
+/* ============ SHISHA SIRTLAR (hamma kartochkalar) ============ */
+.pc,.mock,.st,.stats .st,.sheet,#aicht,.ord,.row,.dcl,.xbox,.sg,.acc,.fq,.aihelp .lead,.ft,.sug,.live,.tabs,.cdw,.flt,
+html body .card,html body .kpi,html body aside#side,html body .agp{
+  background:var(--g-spec),var(--g-fill);
+  -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+  border:0;border-radius:28px;
+  box-shadow:var(--g-in),var(--g-drop);
+  color:var(--tx)}
+/* gradient chekka (rim light): pseudo-element uchun statik kartalar relative bo'ladi */
+.pc,.mock:not(.nav),.st,.sheet,.ord,.row,.dcl,.xbox,.sg,.acc,.fq,.ft,.flt,html body .card,html body .kpi,html body .agp{position:relative}
+.pc{overflow:hidden}
+.pc::before,.mock::before,.st::before,.sheet::before,#aicht::before,.ord::before,.row::before,.dcl::before,.xbox::before,.sg::before,.acc::before,.fq::before,.ft::before,.sug::before,.tabs::before,
+html body .card::before,html body .kpi::before,html body aside#side::before,html body .agp::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:4;
+  background:var(--g-rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.ord,.row,.fq,.acc,.dcl,.xbox,.sg{border-radius:22px}
+.row{border-radius:20px}.fq{padding:14px 18px;margin:0 0 10px}.fq summary{font-weight:600}
+.flt{padding:10px 12px;border-radius:24px}
+.cdw{border-radius:999px;padding:4px 14px;color:var(--ro)}
+
+/* ============ MAHSULOT KARTASI ============ */
+.pc{padding:10px;overflow:hidden;transition:transform .35s var(--spring),box-shadow .3s}
+.pc>*{position:relative;z-index:1}
+.pc:hover{transform:translateY(-7px) scale(1.015);box-shadow:var(--g-in),0 26px 54px rgba(0,0,0,.5)}
+.pc:active{transform:scale(.985)}
+.pc::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;z-index:3;pointer-events:none;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-18deg);transition:left .8s ease}
+.pc:hover::after{left:140%}
+.pc .im{border-radius:20px;border:0;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 8px 20px rgba(0,0,0,.3)}
+.pc .nm{font-family:var(--serif);font-weight:650;font-size:16px;letter-spacing:-.015em}
+.pr{font-weight:700}
+.pc .sn{display:inline-flex;align-items:center;gap:4px;width:fit-content;padding:2px 10px;border-radius:999px;font-size:12px;color:var(--mu);background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+
+/* teglar: mayda shisha tomchi */
+.tg{font:700 11px var(--serif);letter-spacing:.04em;border:0;border-radius:999px;padding:3px 10px;transform:none;color:#fff;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 10px rgba(0,0,0,.28)}
+.tg.r{background:rgba(255,69,58,.85)}.tg.c{background:rgba(48,209,88,.85);color:#06210f}.tg.a{background:rgba(255,214,10,.9);color:#2b2200}
+
+/* ============ TUGMALAR VA CHIPLAR ============ */
+.chip{border:0;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07));color:var(--tx);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.18);
+  transition:transform .3s var(--spring),box-shadow .2s,background .2s}
+.chip:hover{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.12));transform:translateY(-1px)}
+.chip:active{transform:scale(.93)}
+.chip.blue,.chip.on{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 55%),var(--bl);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 16px rgba(10,132,255,.45)}
+.chip.on{background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 55%),var(--ro);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 16px rgba(255,69,58,.4)}
+.chip.line{box-shadow:inset 0 0 0 1.5px var(--bl)}
+.im .chip.sm{background:rgba(255,255,255,.22)}.im .chip.sm.on{background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 55%),var(--ro)}
+
+.btn,html body .btn{border:0;border-radius:999px;padding:14px 22px;font-weight:650;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 52%),var(--bl);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.12),0 8px 22px rgba(10,132,255,.45);
+  transition:transform .3s var(--spring),box-shadow .25s,filter .2s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 12px 28px rgba(10,132,255,.55)}
+.btn:active{transform:scale(.96);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(10,132,255,.4)}
+.btn.ro,html body .btn.r{background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 52%),var(--ro);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 22px rgba(255,69,58,.4)}
+.btn.g,.btn.ghost,html body .btn.g{color:var(--tx);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07));
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.2)}
+.btn.s,html body .btn.s{padding:8px 16px}
+
+/* ============ INPUTLAR ============ */
+input,select,textarea{background:rgba(255,255,255,.09);border:0;border-radius:16px;padding:12px 16px;color:var(--tx);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:box-shadow .2s,background .2s}
+[data-theme=light] input,[data-theme=light] select,[data-theme=light] textarea{background:rgba(255,255,255,.65);box-shadow:inset 0 1px 3px rgba(60,80,140,.15),inset 0 0 0 1px rgba(255,255,255,.9)}
+input::placeholder,textarea::placeholder{color:var(--mu)}
+input:focus,select:focus,textarea:focus{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1.5px var(--bl),0 0 0 5px rgba(10,132,255,.25)}
+.fi{border:0;border-radius:18px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.fi:focus-within{box-shadow:inset 0 0 0 1.5px var(--bl),0 0 0 5px rgba(10,132,255,.25)}
+.fi input,.fi input:focus{box-shadow:none;background:transparent}
+.tabs{padding:4px;border-radius:18px}.tabs i{border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.12))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 10px rgba(0,0,0,.25)}
+
+/* ============ NAVIGATSIYA: suzuvchi shisha ============ */
+.mock.nav{position:sticky;top:10px;margin:10px auto;padding:10px 18px;border-radius:999px;z-index:30;
+  -webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%)}
+.mock.nav::before{border-radius:999px}
+.nav .logo{border:0;border-radius:14px;transform:none;background:linear-gradient(180deg,rgba(255,255,255,.45),transparent 55%),var(--bl);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 16px rgba(10,132,255,.5);font-family:var(--serif)}
+.nav .brand{font-size:22px;letter-spacing:-.03em}
+
+/* iPhone pastki menyusi: suzuvchi shisha kapsula */
+.mnav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 10px;border:0;border-radius:30px;
+  background:var(--g-spec),var(--g-fill);-webkit-backdrop-filter:blur(28px) saturate(190%);backdrop-filter:blur(28px) saturate(190%);
+  box-shadow:var(--g-in),0 16px 40px rgba(0,0,0,.45)}
+.mnav button{border-radius:20px;transition:transform .3s var(--spring),background .2s}
+.mnav button:active{transform:scale(.88)}
+
+/* ============ OYNALAR, CHAT, AI ============ */
+#md{background:rgba(4,6,14,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sheet{border-radius:34px;box-shadow:var(--g-in),0 40px 90px rgba(0,0,0,.6);animation:sheetin .45s var(--spring) both}
+@keyframes sheetin{from{opacity:0;transform:translateY(30px) scale(.96)}}
+@media (max-width:700px){#md{align-items:flex-end}.sheet{border-radius:34px 34px 0 0;width:100%;max-width:none;max-height:92vh}.sheet::after{content:"";position:absolute;top:8px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:rgba(255,255,255,.4);z-index:5}}
+#aicht{border-radius:30px;box-shadow:var(--g-in),0 30px 70px rgba(0,0,0,.55)}
+#aicht .aih,#aicht .aif{background:rgba(255,255,255,.07);border:0;box-shadow:inset 0 -1px 0 rgba(255,255,255,.14)}
+#aicht .aif{box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.aim.a{background:rgba(255,255,255,.13);border:0;border-radius:20px 20px 20px 6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.aim.u{border-radius:20px 20px 6px 20px;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 55%),var(--bl);color:#fff}
+/* AI tugmalari: Apple Intelligence rangli yorug'ligi */
+#aibtn,.aib{border:0!important;color:#fff!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 55%),linear-gradient(135deg,#0a84ff,#bf5af2 55%,#ff375f)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 24px rgba(191,90,242,.5)!important;border-radius:999px;animation:aiglow 3.6s ease-in-out infinite}
+@keyframes aiglow{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 34px rgba(10,132,255,.75)}}
+#aibtn:hover{transform:translateY(-2px) scale(1.04)}
+
+/* ============ QOLGAN BO'LIMLAR ============ */
+.hero{border-radius:36px;box-shadow:var(--g-drop),0 0 0 1px rgba(255,255,255,.2)}
+.tx{-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.hs{gap:16px;padding:6px 6px 18px}
+.ft{padding:30px 28px 18px;margin-top:44px;border-radius:34px}
+.ft a:hover{color:var(--cy);text-decoration:none}
+.st b,.kpi b{letter-spacing:-.03em}
+.tl{border-radius:99px;background:rgba(255,255,255,.14)}.tl i{background:linear-gradient(90deg,var(--bl),var(--cy),var(--gr))}
+#toast{border-radius:999px;background:rgba(48,209,88,.85);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 30px rgba(0,0,0,.4)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:9px}::-webkit-scrollbar-track{background:transparent}
+
+/* ============ ADMIN PANEL ============ */
+html body{background-color:var(--bg)}
+html body aside#side{border-radius:30px;margin:12px;padding:14px;height:calc(100vh - 24px);position:sticky;top:12px;overflow:auto}
+html body aside a{border-radius:16px;transition:background .2s,transform .3s var(--spring)}
+html body aside a:hover{background:rgba(255,255,255,.1);transform:translateX(3px)}
+html body aside a.on{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 55%),var(--bl);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 16px rgba(10,132,255,.45)}
+html body .card{padding:18px;border-color:transparent}
+html body .card>*,html body .kpi>*{position:relative;z-index:3}
+html body th{background:rgba(255,255,255,.06);color:var(--mu);font-weight:600}
+html body td,html body th{border-color:rgba(255,255,255,.1)}
+html body tr:hover td{background:rgba(255,255,255,.05)}
+html body .agb.b{background:rgba(255,255,255,.12)}
+html body .agb.u{background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 55%),var(--bl)}
+html body .agp{border-radius:22px}
+html body .agp::before{display:none}
+
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .pc,.mock,.st,.sheet,#aicht,.ord,.row,.dcl,.xbox,.sg,.acc,.fq,.ft,.sug,.live,.tabs,html body .card,html body .kpi,html body aside#side,.mnav{background:#1b2030}
+  [data-theme=light] .pc,[data-theme=light] .mock,[data-theme=light] .sheet,[data-theme=light] .ord,[data-theme=light] .row,[data-theme=light] .ft,[data-theme=light] .mnav,[data-theme=light] html body .card{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){body::before,#aibtn,.aib{animation:none}.pc::after{display:none}.pc:hover{transform:none}.sheet{animation:none}}
+@media (max-width:600px){:root{--g-blur:blur(16px) saturate(170%)}.pc,.ord,.dcl{border-radius:24px}.pc .im{border-radius:18px}.mock.nav{margin:8px}}
+
+/* ============ KARTONGA O'XSHASH NARSALARNI OLIB TASHLASH ============
+   (theme.css dagi qog'oz/karton ko'rinish: qattiq soya, qora chiziq, qiyshiq teg, polaroid ramka, tekis rangli slaydlar) */
+.hero{border:0;border-radius:36px;margin:18px 0 28px;box-shadow:var(--g-drop),0 0 0 1px rgba(255,255,255,.22)}
+.sl:nth-child(4n+1){background:linear-gradient(135deg,#0a84ff,#5e5ce6 58%,#bf5af2)!important}
+.sl:nth-child(4n+2){background:linear-gradient(135deg,#17c3b2,#0a84ff 70%,#5e5ce6)!important}
+.sl:nth-child(4n+3){background:linear-gradient(135deg,#ff375f,#ff6a3d 55%,#ff9f0a)!important}
+.sl:nth-child(4n+4){background:linear-gradient(135deg,#2b2f6b,#5e5ce6 60%,#64d2ff)!important}
+.sl{position:relative;overflow:hidden}
+.sl::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(70% 90% at 0% 0%,rgba(255,255,255,.3),transparent 55%),radial-gradient(50% 60% at 100% 100%,rgba(255,255,255,.14),transparent 60%)}
+.sl>*{position:relative;z-index:1}
+.tx h2{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.22)}.tx p{color:rgba(255,255,255,.9)}
+.bdg{border:0;border-radius:999px;transform:none;padding:5px 14px;font:700 12px var(--serif);letter-spacing:.05em;color:#fff;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.2)}
+.tx .btn.cta{background:rgba(255,255,255,.92);color:#111;border:0;box-shadow:inset 0 1px 0 #fff,0 10px 26px rgba(0,0,0,.28)}
+.pic,.sl.act .pic{border:0!important;border-radius:30px!important;transform:none!important;box-shadow:0 24px 54px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.28)!important}
+.arw{border:0;border-radius:50%;width:42px;height:42px;color:#fff;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px rgba(0,0,0,.25);transition:transform .3s var(--spring),background .2s}
+.arw:hover{background:rgba(255,255,255,.34);transform:scale(1.1)}
+.big,.th>*{border:0;border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 10px 26px rgba(0,0,0,.28)}
+#bar .fb{border:0;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 55%),var(--bl);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 12px 30px rgba(10,132,255,.5)}
+.aip{border:0;border-radius:16px;background:rgba(255,255,255,.12);color:var(--tx);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.14)}
+.aiprev i,.aiout{border:0;border-radius:18px;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 8px 20px rgba(0,0,0,.25)}
+.ailn{border-bottom:0;font-family:var(--serif)}
+#mtg{border:0!important;border-radius:999px!important;background:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(0,0,0,.3)!important}
+.live .cd,.cd{border-radius:10px!important;font-family:var(--serif)}
+.live{border-radius:999px}
+@media (max-width:760px){.hero{box-shadow:var(--g-drop),0 0 0 1px rgba(255,255,255,.22)}}

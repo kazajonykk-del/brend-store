@@ -12,16 +12,27 @@ try{
   foreach($stm as $s)if(stripos($s,'CREATE TABLE')===0)$pdo->exec($s);
   $has=fn($t,$c)=>(bool)$pdo->query("SHOW COLUMNS FROM `$t` LIKE '$c'")->fetch();
   $fresh=(int)$pdo->query('SELECT COUNT(*) FROM products')->fetchColumn()==0;$added=false;
-  foreach(['old_price'=>'INT NOT NULL DEFAULT 0','badge'=>"VARCHAR(20) NOT NULL DEFAULT ''"] as $c=>$d)if(!$has('products',$c)){$pdo->exec("ALTER TABLE products ADD `$c` $d");$added=true;}
+  foreach(['old_price'=>'INT NOT NULL DEFAULT 0','badge'=>"VARCHAR(20) NOT NULL DEFAULT ''",'status'=>"ENUM('active','pending','rejected') NOT NULL DEFAULT 'active'",'seller_id'=>'INT NOT NULL DEFAULT 0','tags'=>"VARCHAR(255) NOT NULL DEFAULT ''",'descr_ru'=>'TEXT NULL','mod_note'=>"VARCHAR(500) NOT NULL DEFAULT ''"] as $c=>$d)if(!$has('products',$c)){$pdo->exec("ALTER TABLE products ADD `$c` $d");if(in_array($c,['old_price','badge']))$added=true;}
   foreach($stm as $s)if(stripos($s,'INSERT')===0)$pdo->exec($s);
   if($fresh||$added)foreach($seed as $id=>[$o,$b])$pdo->prepare('UPDATE products SET old_price=?,badge=? WHERE id=?')->execute([$o,$b,$id]);
   if(!(int)$pdo->query('SELECT COUNT(*) FROM banners')->fetchColumn()){$i=1;foreach($banners as $b)$pdo->prepare('INSERT INTO banners(title,subtitle,cta,badge,category,image,grad,sort) VALUES(?,?,?,?,?,?,?,?)')->execute([...$b,$i++]);}
   $s=$pdo->prepare('SELECT id FROM users WHERE phone=?');$s->execute(['901234567']);
   if(!$s->fetch())$pdo->prepare("INSERT INTO users(name,phone,pass,role) VALUES('Admin','901234567',?, 'admin')")->execute([password_hash('admin123',PASSWORD_DEFAULT)]);
+  // demo xodimlar: boshliq, menejer va 3 ta sotuvchi (parollarni keyin almashtiring)
+  $demo=[['Boshliq','901111111','boss123','boss'],['Menejer','902222222','manager123','manager'],['Sardor Kiyim','903333333','seller123','seller'],['Dilnoza Style','904444444','seller123','seller'],['Aziz Sport','905555555','seller123','seller'],['Omborchi Akmal','906666666','ombor123','omborchi'],['Kuryer Jasur','907777777','kuryer123','kuryer'],['Kuryer Bekzod','908888888','kuryer123','kuryer']];
+  $yangi=[];
+  foreach($demo as [$un,$up,$upw,$ur]){$q=$pdo->prepare('SELECT id FROM users WHERE phone=?');$q->execute([$up]);$ex=$q->fetch();
+    if(!$ex){$pdo->prepare('INSERT INTO users(name,phone,pass,role) VALUES(?,?,?,?)')->execute([$un,$up,password_hash($upw,PASSWORD_DEFAULT),$ur]);$yangi[$up]=(int)$pdo->lastInsertId();}}
+  // egasi yo'q tovarlarni sotuvchilarga taqsimlaymiz (faqat sotuvchilar birinchi marta yaratilganda)
+  if(isset($yangi['903333333'],$yangi['904444444'],$yangi['905555555'])){
+    $map=[[$yangi['903333333'],['Kurtkalar','Shimlar','Poyabzal']],[$yangi['904444444'],['Hoodielar','Futbolkalar']],[$yangi['905555555'],['Sport kiyimlari']]];
+    foreach($map as [$sid,$cats]){$in=implode(',',array_fill(0,count($cats),'?'));$pdo->prepare("UPDATE products SET seller_id=? WHERE seller_id=0 AND category IN($in)")->execute([$sid,...$cats]);}
+    $pdo->prepare('UPDATE products SET seller_id=? WHERE seller_id=0')->execute([$yangi['905555555']]);
+  }
   $n=$pdo->query('SELECT COUNT(*) FROM products')->fetchColumn();
 }catch(Exception $x){$err=$x->getMessage();}
 ?><!doctype html><meta charset="utf-8"><title>Setup</title><body style="font:20px sans-serif;background:#090d16;color:#e8edf7;padding:40px">
 <?php if($err):?><h2 style="color:#f43f5e">Xatolik</h2><p><?=htmlspecialchars($err)?></p>
-<?php else:?><h2>Baza yangilandi ✓</h2><p>Mahsulotlar: <?=$n?></p><p>Admin: <b>901234567</b> / <b>admin123</b></p>
+<?php else:?><h2>Baza yangilandi ✓</h2><p>Mahsulotlar: <?=$n?></p><p>Admin: <b>901234567</b> / <b>admin123</b><br>Boshliq: <b>901111111</b> / <b>boss123</b><br>Menejer: <b>902222222</b> / <b>manager123</b><br>Sotuvchilar: <b>903333333</b>, <b>904444444</b>, <b>905555555</b> / <b>seller123</b><br>Omborchi (tovar qabul): <b>906666666</b> / <b>ombor123</b><br>Kuryerlar: <b>907777777</b>, <b>908888888</b> / <b>kuryer123</b></p>
 <?php if($moved):?><p style="color:#94a3b8">Eski jadvallar nomi o'zgartirildi: <?=htmlspecialchars(implode(', ',$moved))?></p><?php endif;?>
 <p><a style="color:#22d3ee" href="index.html">Saytni ochish →</a></p><p style="color:#94a3b8">Tayyor bo'lgach setup.php ni o'chirib qo'ying.</p><?php endif;?>
