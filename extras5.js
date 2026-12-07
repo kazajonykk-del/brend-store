@@ -22,12 +22,12 @@ function aiDesc(p){if(p._d===undefined)p._d=p.descr;p.descr=(X.lang=='ru'&&p.des
 /* ================= 1. AI konsultant ================= */
 const AIQ=["Yetkazib berish qancha bo'ladi?","Eng issiq kurtka qaysi?","Qaytarish mumkinmi?","Arzon sovg'a tavsiya qiling"];
 function aiChatInit(){
-  if($('#aibtn')||!A5.st||!A5.st.ai)return;
-  document.body.insertAdjacentHTML('beforeend',`<button id="aibtn" title="AI konsultant" onclick="aiChatToggle()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Savol bering</span></button>
+  if($('#aibtn')||!A5.st)return;
+  document.body.insertAdjacentHTML('beforeend',`<button id="aibtn" title="AI konsultant" onclick="aiChatToggle()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>AI yordamchi</span></button>
   <div id="aicht" class="hide"><div class="aih"><div><b>AI konsultant</b><small>24/7 · do'kon ma'lumotlari asosida</small></div><button class="chip sm" onclick="aiChatToggle()">✕</button></div>
   <div id="aimsg"></div><div class="aiq" id="aiq">${AIQ.map(q=>`<button class="chip sm" onclick="aiSend(this.textContent)">${E(q)}</button>`).join('')}</div>
   <div class="aif"><button id="aimic" class="chip" title="Ovozli xabar" onclick="aiMic()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></svg></button><input id="aiin" placeholder="Savolingizni yozing..." maxlength="500" onkeydown="if(event.key=='Enter')aiSend()"><button class="chip blue" onclick="aiSend()">➤</button></div></div>`);
-  aiAdd('a',"Assalomu alaykum! Men TREND STORE konsultantiman. Tovar, o'lcham, yetkazib berish haqida so'rang yoki ovozli xabar yuboring.")}
+  aiAdd('a',A5.st.ai?"Assalomu alaykum! Men TREND STORE konsultantiman. Tovar, o'lcham, yetkazib berish haqida so'rang yoki ovozli xabar yuboring.":"AI hozircha ulanmagan: .env faylida AI_KEY ni to'ldiring. AI Stilist esa kalitsiz ham ishlaydi.")}
 function aiChatToggle(){const c=$('#aicht');c.classList.toggle('hide');if(!c.classList.contains('hide'))setTimeout(()=>$('#aiin').focus(),50)}
 function aiAdd(role,text,ids){
   const m=$('#aimsg'),d=document.createElement('div');d.className='aim '+role;m.appendChild(d);aiSet(d,text,ids);return d}

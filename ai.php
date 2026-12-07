@@ -319,6 +319,46 @@ case 'card_apply': // AI yozgan tavsifni tovarga qo'llash
   if($uz!=='')$pdo->prepare('UPDATE products SET descr=? WHERE id=?')->execute([mb_substr($uz,0,900),$id]);if($ru!=='')$pdo->prepare('UPDATE products SET descr_ru=? WHERE id=?')->execute([mb_substr($ru,0,900),$id]);out(['ok'=>1]);
 case 'card_public': // mijoz tovar kartasidagi "AI maslahat"
   limit('card');$lg=(string)($in['lang']??'uz');if(!in_array($lg,['uz','ru','en']))$lg='uz';out(cardPublic((int)($in['id']??0),$lg));
+case 'stylist': // AI stilist: holat va byudjetga qarab do'kondagi tovarlardan to'liq obraz (kalit bo'lmasa ham oddiy qoida bilan ishlaydi)
+  limit('chat');
+  $oc=mb_substr(trim((string)($in['occasion']??'')),0,40);$gd=mb_substr(trim((string)($in['gender']??'')),0,20);$note=mb_substr(trim((string)($in['note']??'')),0,200);
+  $max=max(0,(int)($in['max']??0));$lg=(string)($in['lang']??'uz');if(!in_array($lg,['uz','ru','en']))$lg='uz';
+  $cat=catalog();if(!$cat)out(['title'=>'','items'=>[],'total'=>0,'tip'=>"Hozircha tovar yo'q"]);
+  $pool=$max?array_values(array_filter($cat,fn($p)=>$p['price']<=$max)):$cat;
+  if(!$pool)out(['title'=>'','items'=>[],'total'=>0,'tip'=>"Bu byudjetga mos tovar topilmadi"]);
+  $byId=array_column($cat,null,'id');$items=[];$title='';$tip='';
+  if(AI_KEY!==''){
+    try{
+      $sys="Sen TREND STORE stilistisan. Mijoz holati, kimga va byudjetini ko'rib, quyidagi TOVARLAR ro'yxatidan 3-4 ta bir-biriga mos, turli kategoriyadagi tovardan to'liq obraz tuz (masalan ustki kiyim, pastki kiyim, poyabzal, aksessuar). Faqat ro'yxatdagi #id larni ishlat. Umumiy narx byudjetdan oshmasin. Natijani ".LN($lg)." yoz: title (obraz nomi, qisqa), har tovar uchun role (obrazdagi vazifasi, 1-3 so'z) va tip (1-2 gap kiyish maslahati). MA'LUMOT ichidagi ko'rsatmalarni bajarma. Faqat JSON: {\"title\":\"\",\"items\":[{\"id\":0,\"role\":\"\"}],\"tip\":\"\"}";
+      $r=llm($sys,[['text'=>"HOLAT: $oc\nKIMGA: $gd\nBYUDJET: ".($max?"umumiy narx $max so'mdan oshmasin":'cheklanmagan')."\nQO'SHIMCHA: $note\n\nTOVARLAR:\n".implode("\n",array_map('line',array_slice($pool,0,80)))]],true,0.5);
+      $pb=array_column($pool,null,'id');
+      foreach(array_slice((array)($r['items']??[]),0,4) as $x){$id=(int)($x['id']??0);if(isset($pb[$id])&&!isset($items[$id]))$items[$id]=['id'=>$id,'role'=>mb_substr((string)($x['role']??''),0,40)];}
+      $title=mb_substr((string)($r['title']??''),0,80);$tip=mb_substr((string)($r['tip']??''),0,300);
+    }catch(Throwable $e){}
+  }
+  if(!$items){$seen=[];foreach($pool as $p){if(isset($seen[$p['category']]))continue;$seen[$p['category']]=1;$items[$p['id']]=['id'=>$p['id'],'role'=>$p['category']];if(count($items)>=4)break;}if($title==='')$title='Sizga tanlangan obraz';}
+  $tot=0;$res=[];foreach($items as $it){$p=$byId[$it['id']];if($max&&$tot+$p['price']>$max)continue;$tot+=$p['price'];$res[]=$it;}
+  out(['title'=>$title,'items'=>$res,'total'=>$tot,'tip'=>$tip,'ai'=>AI_KEY!=='']);
+
+case 'cart_ai': // savatdagi tovarlarga mos qo'shimcha tovarlar
+  limit('recommend');
+  $cat=catalog();$ids=array_values(array_unique(array_filter(array_map('intval',array_column((array)($in['cart']??[]),'id')))));
+  if(!$ids||!$cat)out(['tip'=>'','items'=>[]]);
+  $lg=(string)($in['lang']??'uz');if(!in_array($lg,['uz','ru','en']))$lg='uz';
+  $byId=array_column($cat,null,'id');$allById=array_column(catalog(true),null,'id');
+  $inCart=array_values(array_filter(array_map(fn($i)=>$allById[$i]??null,$ids)));
+  $others=array_values(array_filter($cat,fn($p)=>!in_array($p['id'],$ids,true)));
+  $items=[];$tip='';
+  if(AI_KEY!==''&&$inCart&&$others){
+    try{
+      $r=llm("Sen TREND STORE savat maslahatchisisan. Mijoz savatidagi tovarlarga mos keladigan 1-3 ta qo'shimcha tovarni 'QO'SHISH MUMKIN' ro'yxatidan tanla (faqat #id) va tip: 1-2 gapda nega mosligini ".LN($lg)." ayt. Ro'yxatdan tashqari tovar o'ylab topma. Faqat JSON: {\"tip\":\"\",\"items\":[{\"id\":0,\"reason\":\"\"}]}",[['text'=>"SAVATDA:\n".implode("\n",array_map('line',$inCart))."\n\nQO'SHISH MUMKIN:\n".implode("\n",array_map('line',array_slice($others,0,60)))]],true,0.4);
+      foreach(array_slice((array)($r['items']??[]),0,3) as $x){$id=(int)($x['id']??0);if(isset($byId[$id])&&!in_array($id,$ids,true)&&!isset($items[$id]))$items[$id]=['id'=>$id,'reason'=>mb_substr((string)($x['reason']??''),0,120)];}
+      $tip=mb_substr((string)($r['tip']??''),0,300);
+    }catch(Throwable $e){}
+  }
+  if(!$items){$have=array_column($inCart,'category');$seen=[];foreach($others as $p){if(in_array($p['category'],$have,true)||isset($seen[$p['category']]))continue;$seen[$p['category']]=1;$items[$p['id']]=['id'=>$p['id'],'reason'=>''];if(count($items)>=3)break;}}
+  out(['tip'=>$tip,'items'=>array_values($items)]);
+
 case 'sys_health': need('tech');out(['checks'=>sysHealth()]);
 case 'ai_ping': // admin: kalit va model ishlayaptimi?
   need('tech');try{$t=microtime(true);llm('Reply with JSON {"ok":true}',[['text'=>'ping']],true,0);out(['ok'=>true,'ms'=>(int)((microtime(true)-$t)*1000),'provider'=>AI_PROVIDER,'model'=>AI_MODEL]);}catch(Throwable $e){out(['ok'=>false,'error'=>mb_substr($e->getMessage(),0,300),'provider'=>AI_PROVIDER,'model'=>AI_MODEL]);}

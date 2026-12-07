@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TREND STORE · Xodimlar kirishi</title>
+<meta name="theme-color" content="#0a84ff"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="panel.css"><link rel="stylesheet" href="glass.css"><link rel="stylesheet" href="panel2.css"></head><body>
+<div id="login"><form class="lg" onsubmit="return false"><div class="brand"><span class="logo">TS</span>Xodimlar kirishi</div><input id="lp" inputmode="numeric" placeholder="Telefon (90 123 45 67)" autocomplete="username"><input id="lw" type="password" placeholder="Parol" autocomplete="current-password"><button class="btn" id="lb">Kirish</button><small class="mut" id="msg">Telefon va parolni kiriting: o'z sahifangiz o'zi ochiladi.</small><a href="index.html" class="mut" style="font-size:13px">↩ Do'konga qaytish</a></form></div>
+<script>
+const $=s=>document.querySelector(s);
+const PAGE={admin:'admin.html',boss:'boss.html',manager:'boss.html',seller:'sotuvchi.html',omborchi:'omborchi.html',kuryer:'kuryer.html'};
+async function api(a,d){const r=await fetch('api.php?a='+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d||{})});const j=await r.json().catch(()=>({error:'Server javobi xato'}));if(j.error)throw new Error(j.error);return j}
+const bad=t=>{$('#msg').textContent=t;$('#msg').style.color='var(--rd,#ff453a)'};
+(async()=>{try{const u=(await api('me')).user;if(u&&!+u.blocked&&PAGE[u.role])location.replace(PAGE[u.role])}catch(e){}})();
+$('#lb').onclick=async()=>{
+  const b=$('#lb');b.disabled=true;
+  try{
+    const r=await api('login',{phone:$('#lp').value.replace(/\D/g,''),pass:$('#lw').value});
+    if(!PAGE[r.user.role]){await api('logout');throw new Error("Bu kirish faqat xodimlar uchun. Xaridorlar do'kon sahifasidan kiradi.")}
+    location.replace(PAGE[r.user.role]);
+  }catch(e){bad(e.message);b.disabled=false}
+};
+$('#lw').onkeydown=e=>{if(e.key=='Enter')$('#lb').click()};
+</script>
+</body></html>

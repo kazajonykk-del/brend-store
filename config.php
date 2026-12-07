@@ -84,3 +84,15 @@ if(empty($_SESSION['schema_v12'])){
     $_SESSION['schema_v12']=1;
   }catch(Throwable $e12){}
 }
+
+// XAMPP (localhost) da demo xodimlar o'zi yaratiladi, setup.php ni ochish shart emas.
+// Hostingda (DB_HOST boshqa bo'lsa) yaratilmaydi: xodimni admin yoki boss panelda qo'shadi. O'chirish: .env da DEMO_STAFF=0
+if(empty($_SESSION['demo_staff'])&&env_value('DEMO_STAFF',in_array($DB['host'],['127.0.0.1','localhost'],true)?'1':'0')==='1'){
+  try{
+    foreach([['Admin','901234567','admin123','admin'],['Boshliq','901111111','boss123','boss'],['Menejer','902222222','manager123','manager'],['Sardor Kiyim','903333333','seller123','seller'],['Dilnoza Style','904444444','seller123','seller'],['Aziz Sport','905555555','seller123','seller'],['Omborchi Akmal','906666666','ombor123','omborchi'],['Kuryer Jasur','907777777','kuryer123','kuryer'],['Kuryer Bekzod','908888888','kuryer123','kuryer']] as [$dn,$dp,$dw,$dr]){
+      $dq=$pdo->prepare('SELECT id FROM users WHERE phone=?');$dq->execute([$dp]);
+      if(!$dq->fetch())$pdo->prepare('INSERT INTO users(name,phone,pass,role) VALUES(?,?,?,?)')->execute([$dn,$dp,password_hash($dw,PASSWORD_DEFAULT),$dr]);
+    }
+    $_SESSION['demo_staff']=1;
+  }catch(Throwable $eds){}
+}

@@ -102,3 +102,38 @@ Xodim qo'shish: Xodimlar sahifasi (admin hammasini, boss menejer/sotuvchi/omborc
 --- Kalitlar (.env) ---
 Barcha kalitlar (AI_KEY, TG_TOKEN, FASHN_KEY, DB_PASS...) FAQAT .env faylida turadi. .env GitHub ga chiqmaydi (.gitignore), saytdan ochilmaydi (.htaccess).
 Yangi kompyuter/hosting: .env.example ni .env nomiga ko'chiring va qiymatlarni yozing. Hostingga .env ni qo'lda (FTP) yuklang.
+
+--- v16: har rol uchun alohida sahifa ---
+Hamma bitta admin panelga kirmaydi. Har kim o'z sahifasidan kiradi (noto'g'ri sahifadan kirsa, o'zining sahifasiga o'tkazib yuboriladi):
+  admin.html      Admin (faqat sayt): Tizim, Xodimlar, Bannerlar, Sozlamalar
+  boss.html       Boss va menejer: AI markaz, buyurtmalar, tovarlar, ombor, hisobotlar, mijozlar, kuryer tayinlash va h.k.
+  sotuvchi.html   Sotuvchi: Mening tovarlarim, buyurtmalar, ombor
+  omborchi.html   Omborchi (tovar qabul qiluvchi): Tovar qabul qilish, ombor. Vitrinaga havola yo'q
+  kuryer.html     Kuryer: faqat yetkazish buyurtmalari (vitrinasiz, yon menyusiz, 30 soniyada o'zi yangilanadi, parolni almashtirish tugmasi bor)
+Umumiy kod: panel.js, panel.css, panel2.css. Yangi sahifa qo'shish: kuryer.html ni nusxalab window.PANEL ichidagi roles va pages ni o'zgartiring.
+Saytdagi (vitrina) "Panel" tugmasi endi har bir xodimni faqat o'z paneliga olib boradi, admin paneliga emas.
+
+--- v17: kirish ---
+Xodimlar setup.php ni ochmaydi. Kirish yo'llari:
+  1) kirish.html (do'kon pastidagi "Xodimlar kirishi" havolasi): telefon va parol, keyin o'z sahifasi o'zi ochiladi.
+  2) Do'kondagi oddiy "Kirish" oynasidan kirsa ham xodim o'z paneliga o'tadi (xaridor do'konda qoladi).
+  3) To'g'ridan-to'g'ri o'z sahifasi (kuryer.html va h.k.): noto'g'ri sahifa bo'lsa ham o'zinikiga o'tkaziladi.
+setup.php faqat bazani birinchi marta yaratish uchun. Demo hisoblar localhost da o'zi yaratiladi (config.php); hostingda xodimni admin/boss "Xodimlar" sahifasida qo'shadi. O'chirish: .env da DEMO_STAFF=0.
+
+Kuryer va omborchi do'kon (vitrina) sahifasini umuman ko'rmaydi: login qilishi bilan yoki do'kon sahifasini ochishi bilan o'z sahifasiga o'tkaziladi. Boshqa xodimlar login qilganda o'z paneliga o'tadi.
+
+Hamma xodimlar (admin, boss, menejer, sotuvchi, omborchi, kuryer) uchun vitrina yo'q: login qilishi bilan yoki do'kon sahifasini ochishi bilan o'z sahifasiga o'tkaziladi, panellarda «Saytga qaytish» havolasi ham yo'q. Faqat xaridorlar do'konni ko'radi.
+
+--- v20: AI rivojlantirildi ---
+- AI tugmasi (pastki chapda «✨ AI yordamchi») endi har doim ko'rinadi; AI kaliti ulanmagan bo'lsa chat shuni aytadi (.env > AI_KEY).
+- AI Stilist: holat (kundalik, ish, sport...), kim uchun va byudjetni tanlaysiz, AI do'kondagi tovarlardan to'liq obraz tuzadi, jami narxni hisoblaydi. Byudjetdan oshmaydi. AI kalitsiz ham oddiy qoida bilan ishlaydi (extras6.js, ai.php?a=stylist).
+- Savatda «AI: savatga nima mos keladi?» tugmasi (ai.php?a=cart_ai).
+- Bosh sahifada «AI yordamchi» bloki: Stilist, konsultant, sovg'a tanlash, rasm bilan qidirish.
+- Chatda tez savollar kengaytirildi (obraz, byudjet, o'lcham, buyurtma holati) va tepada «Stilist» tugmasi bor.
+
+--- v21: yana 15 ta funksiya ---
+Xaridor (extras7.js): 1 ovozli qidiruv, 2 oxirgi qidiruvlar, 3 savatni ulashish (havola bilan tiklanadi), 4 mahsulotni ulashish (havola ochilsa mahsulot ochiladi),
+ 5 bo'lib to'lash hisobi, 6 o'lcham topish (bo'y/vazn yoki oyoq uzunligi), 7 sevimlilarda narx tushganda xabar, 8 qayta buyurtma,
+ 9 buyurtma kuzatuvi (Qabul qilindi / Yo'lda / Yetkazildi, yo'lda bo'lsa kuryer ismi va telefoni), 10 savat eslatmasi, 11 taxminiy yetkazish sanasi.
+Panellar: 12 Kuryer hisoboti (boss/menejer: kuryerlar bo'yicha yetkazish va yig'ilgan naqd), 13 Inventarizatsiya (omborchi: haqiqiy sanoq bilan omborni tenglash, farq jurnalga yoziladi),
+ 14 Mening savdoim (sotuvchi: tushum va sotilgan soni), 15 Tez tugayotgan tovarlar ro'yxatini chop etish (omborchi).

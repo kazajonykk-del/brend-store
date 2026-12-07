@@ -194,8 +194,8 @@ case 'orders':
   $u=need('admin','seller','customer');
   if($u['role']==='seller'){$s=$pdo->prepare('SELECT DISTINCT o.* FROM orders o JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id WHERE p.seller_id=? ORDER BY o.id DESC');$s->execute([$u['id']]);$o=$s->fetchAll();}
   elseif(isStaff($u))$o=$pdo->query('SELECT o.*,c.name courier FROM orders o LEFT JOIN users c ON c.id=o.courier_id ORDER BY o.id DESC')->fetchAll();
-  else{$s=$pdo->prepare('SELECT * FROM orders WHERE user_id=? ORDER BY id DESC');$s->execute([$u['id']]);$o=$s->fetchAll();}
-  foreach($o as &$r){$r['id']=(int)$r['id'];$r['total']=(int)$r['total'];$r['discount']=(int)$r['discount'];$s=$pdo->prepare('SELECT title,size,color,qty,price FROM order_items WHERE order_id=?');$s->execute([$r['id']]);$r['items']=$s->fetchAll();}
+  else{$s=$pdo->prepare('SELECT o.*,c.name courier,c.phone courier_phone FROM orders o LEFT JOIN users c ON c.id=o.courier_id WHERE o.user_id=? ORDER BY o.id DESC');$s->execute([$u['id']]);$o=$s->fetchAll();}
+  foreach($o as &$r){$r['id']=(int)$r['id'];$r['total']=(int)$r['total'];$r['discount']=(int)$r['discount'];if($u['role']==='customer'&&($r['status']??'')!=='shipping')unset($r['courier'],$r['courier_phone']);$s=$pdo->prepare('SELECT title,size,color,qty,price FROM order_items WHERE order_id=?');$s->execute([$r['id']]);$r['items']=$s->fetchAll();}
   out($o);
 case 'order_status':
   need('manager');$id=(int)$in['id'];$st=$in['status']??'';
@@ -245,6 +245,34 @@ case 'order_courier': // menejer kuryer tayinlaydi
   $pdo->prepare("UPDATE orders SET courier_id=? WHERE id=? AND status='shipping'")->execute([$cid,(int)($in['id']??0)]);out(['ok'=>1]);
 case 'couriers':
   need('manager');out($pdo->query("SELECT id,name,phone FROM users WHERE role='kuryer' AND blocked=0 ORDER BY name")->fetchAll());
+case 'courier_report': // kuryerlar bo'yicha yetkazish va yig'ilgan naqd
+  need('manager');
+  out($pdo->query("SELECT u.id,u.name,u.phone,
+    COALESCE(SUM(o.status='done' AND DATE(o.delivered_at)=CURDATE()),0) today_n,
+    COALESCE(SUM(CASE WHEN o.status='done' AND DATE(o.delivered_at)=CURDATE() THEN o.total END),0) today_sum,
+    COALESCE(SUM(o.status='done' AND o.delivered_at>=DATE_SUB(CURDATE(),INTERVAL 7 DAY)),0) week_n,
+    COALESCE(SUM(CASE WHEN o.status='done' AND o.delivered_at>=DATE_SUB(CURDATE(),INTERVAL 7 DAY) THEN o.total END),0) week_sum,
+    COALESCE(SUM(o.status='shipping'),0) active
+    FROM users u LEFT JOIN orders o ON o.courier_id=u.id WHERE u.role='kuryer' GROUP BY u.id,u.name,u.phone ORDER BY today_sum DESC,u.name")->fetchAll());
+case 'stock_count': // omborchi: inventarizatsiya (haqiqiy sanoq bilan omborni tenglash)
+  $u=need('omborchi');$it=array_slice((array)($in['items']??[]),0,300);$ch=0;
+  $pdo->beginTransaction();
+  try{
+    foreach($it as $x){
+      $id=(int)($x['id']??0);$n=(int)($x['counted']??-1);if($id<=0||$n<0||$n>100000)continue;
+      $s=$pdo->prepare('SELECT stock FROM products WHERE id=? FOR UPDATE');$s->execute([$id]);$cur=$s->fetchColumn();if($cur===false)continue;
+      $d=$n-(int)$cur;if($d===0)continue;
+      $pdo->prepare('UPDATE products SET stock=? WHERE id=?')->execute([$n,$id]);
+      $pdo->prepare('INSERT INTO stock_in(product_id,qty,cost,supplier,note,user_id) VALUES(?,?,?,?,?,?)')->execute([$id,$d,0,'',"Inventarizatsiya ($cur → $n)",$u['id']]);
+      $ch++;
+    }
+    $pdo->commit();
+  }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();fail("Saqlab bo'lmadi");}
+  out(['changed'=>$ch]);
+case 'seller_stats': // sotuvchining o'z savdosi
+  $u=need('seller');
+  $w=$u['role']==='seller'?' WHERE p.seller_id='.(int)$u['id']:'';
+  out($pdo->query("SELECT p.id,p.name,p.stock,COALESCE(SUM(CASE WHEN o.status<>'cancel' THEN i.qty END),0) sold,COALESCE(SUM(CASE WHEN o.status<>'cancel' THEN i.qty*i.price END),0) revenue FROM products p LEFT JOIN order_items i ON i.product_id=p.id LEFT JOIN orders o ON o.id=i.order_id$w GROUP BY p.id,p.name,p.stock ORDER BY revenue DESC,p.id DESC LIMIT 100")->fetchAll());
 case 'product_save':
   need('admin');$id=(int)($_POST['id']??0);
   $n=trim($_POST['name']??'');if(!$n||(int)($_POST['price']??0)<=0)fail('Nomi va narx kerak');

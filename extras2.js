@@ -7,7 +7,7 @@ const mq=matchMedia('(prefers-color-scheme: light)');
 function xTheme(){const t=X.theme=='auto'?(mq.matches?'light':'dark'):X.theme;document.documentElement.dataset.theme=t;document.querySelectorAll('.thb').forEach(b=>b.textContent=t=='light'?'☾':'☀')}
 mq.addEventListener&&mq.addEventListener('change',xTheme);xTheme();
 const xTog=()=>{X.theme=document.documentElement.dataset.theme=='light'?'dark':'light';localStorage.theme=X.theme;xTheme()};
-function xNav(){return `${S.user?`<button class="chip ${S.view=='profile'?'blue':''}" onclick="go('profile')">Profil</button>`:''}${staff()?`<button class="chip ${S.view=='stats'?'blue':''}" onclick="go('stats')">Statistika</button><a class="chip blue" href="admin.html">Admin panel</a>`:''}<button class="chip thb" title="Tungi / yorug' rejim" onclick="xTog()">☀</button>`}
+function xNav(){return `${S.user?`<button class="chip ${S.view=='profile'?'blue':''}" onclick="go('profile')">Profil</button>`:''}${staff()?`<button class="chip ${S.view=='stats'?'blue':''}" onclick="go('stats')">Statistika</button>`:''}<button class="chip thb" title="Tungi / yorug' rejim" onclick="xTog()">☀</button>`}
 /* ---------- server bilan sinxron (sevimlilar va savat) ---------- */
 let PT=null;
 function xPush(){if(!S.user)return;clearTimeout(PT);PT=setTimeout(()=>api('sync_set',{wish:S.wish,cart:S.cart}).catch(()=>{}),600)}
