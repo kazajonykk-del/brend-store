@@ -137,3 +137,11 @@ Xaridor (extras7.js): 1 ovozli qidiruv, 2 oxirgi qidiruvlar, 3 savatni ulashish 
  9 buyurtma kuzatuvi (Qabul qilindi / Yo'lda / Yetkazildi, yo'lda bo'lsa kuryer ismi va telefoni), 10 savat eslatmasi, 11 taxminiy yetkazish sanasi.
 Panellar: 12 Kuryer hisoboti (boss/menejer: kuryerlar bo'yicha yetkazish va yig'ilgan naqd), 13 Inventarizatsiya (omborchi: haqiqiy sanoq bilan omborni tenglash, farq jurnalga yoziladi),
  14 Mening savdoim (sotuvchi: tushum va sotilgan soni), 15 Tez tugayotgan tovarlar ro'yxatini chop etish (omborchi).
+
+--- v22: avtomatik yetkazish ---
+Yangi fayl: auto.php. Holatlar: Qabul qilindi -> Yig'ilmoqda -> Yo'lda -> Yetkazildi (Uzum Market kabi).
+Tizim vaqt bo'yicha o'zi o'tkazadi (cron shart emas: buyurtmalar ochilganda tekshiriladi). Sozlamalar: admin > Sozlamalar > Avtomatik yetkazish
+  (yig'ilishgacha 10 daqiqa, yo'lgacha 30 daqiqa, yetkazildi: kuryer bosadi yoki demo uchun daqiqa qo'ying). "Yo'lda" bo'lganda eng kam band kuryerga o'zi tayinlanadi.
+Mijoz "Buyurtmalarim" sahifasi har 20 soniyada o'zi yangilanadi, har bosqich vaqti ko'rinadi.
+Ixtiyoriy cron: */5 * * * * curl -s "https://SAYT/api.php?a=auto_run&token=AGENT_TOKEN" (sayt ochilmagan paytda ham ishlashi uchun).
+Baza o'zi yangilanadi (status ENUM + packed_at, shipped_at). Eski bazada hech narsa qilish shart emas.

@@ -85,6 +85,17 @@ if(empty($_SESSION['schema_v12'])){
   }catch(Throwable $e12){}
 }
 
+// v22: avtomatik yetkazish: "Yig'ilmoqda" holati va vaqt belgilari
+if(empty($_SESSION['schema_v22'])){
+  try{
+    $r22=$pdo->query("SHOW COLUMNS FROM orders LIKE 'status'")->fetch();
+    if($r22&&stripos($r22['Type'],'packing')===false)$pdo->exec("ALTER TABLE orders MODIFY status ENUM('new','packing','shipping','done','cancel') NOT NULL DEFAULT 'new'");
+    foreach(['packed_at','shipped_at'] as $c22)
+      if(!$pdo->query("SHOW COLUMNS FROM orders LIKE '$c22'")->fetch())$pdo->exec("ALTER TABLE orders ADD `$c22` TIMESTAMP NULL DEFAULT NULL");
+    $_SESSION['schema_v22']=1;
+  }catch(Throwable $e22){}
+}
+
 // XAMPP (localhost) da demo xodimlar o'zi yaratiladi, setup.php ni ochish shart emas.
 // Hostingda (DB_HOST boshqa bo'lsa) yaratilmaydi: xodimni admin yoki boss panelda qo'shadi. O'chirish: .env da DEMO_STAFF=0
 if(empty($_SESSION['demo_staff'])&&env_value('DEMO_STAFF',in_array($DB['host'],['127.0.0.1','localhost'],true)?'1':'0')==='1'){

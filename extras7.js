@@ -146,8 +146,9 @@ function a7Home() {
 function a7Track(o) {
   const reorder = `<div class="a7act"><button class="chip sm blue" onclick="a7Reorder(${o.id})">↻ Qayta buyurtma</button></div>`;
   if (o.status == 'cancel') return '<p class="a7c">Buyurtma bekor qilingan</p>' + reorder;
-  const idx = {new: 0, shipping: 1, done: 2}[o.status] || 0;
-  const t = `<div class="a7trk">${['Qabul qilindi', "Yo'lda", 'Yetkazildi'].map((x, i) => `<span class="${i <= idx ? 'on' : ''}"><i></i>${x}</span>`).join('')}</div>`;
+  const idx = {new: 0, packing: 1, shipping: 2, done: 3}[o.status] || 0;
+  const tm = [o.created_at, o.packed_at, o.shipped_at, o.delivered_at].map(v => v ? String(v).slice(11, 16) : '');
+  const t = `<div class="a7trk">${['Qabul qilindi', "Yig'ilmoqda", "Yo'lda", 'Yetkazildi'].map((x, i) => `<span class="${i <= idx ? 'on' : ''}"><i></i>${x}${i <= idx && tm[i] ? `<small>${tm[i]}</small>` : ''}</span>`).join('')}</div>`;
   const k = o.status == 'shipping' && o.courier ? `<p class="a7c">🚚 Kuryer: <b>${E(o.courier)}</b>${o.courier_phone ? ` · <a href="tel:+998${E(String(o.courier_phone).replace(/\D/g, '').slice(-9))}">${E(o.courier_phone)}</a>` : ''}</p>` : '';
   return t + k + reorder;
 }
@@ -194,3 +195,15 @@ function a7Reorder(id) {
     try { a7Deep(); a7SearchInject(); a7PdInject(); a7Home(); } catch (e) {}
   };
 })();
+
+/* ---------- v22: avtomatik yetkazish: buyurtmalar sahifasi o'zi yangilanadi ---------- */
+setInterval(() => {
+  try {
+    if (typeof S == 'undefined' || !S.user || S.view != 'orders' || document.hidden || (typeof staff == 'function' && staff())) return;
+    api('orders').then(o => {
+      if (!Array.isArray(o) || !S.orders) return;
+      const key = a => a.map(x => x.id + ':' + x.status + ':' + (x.courier || '')).join('|');
+      if (key(o) != key(S.orders)) { S.orders = o; render(); }
+    }).catch(() => {});
+  } catch (e) {}
+}, 20000);

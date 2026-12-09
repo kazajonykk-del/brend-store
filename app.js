@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n||0).toLocaleString('ru-RU').replace(/\u00a0/g,' ');
-const ST={new:'Yangi',shipping:"Yo'lda",done:'Yetkazildi',cancel:'Bekor'};
+const ST={new:'Yangi',packing:"Yig'ilmoqda",shipping:"Yo'lda",done:'Yetkazildi',cancel:'Bekor'};
 const S={user:null,products:[],orders:[],users:[],banners:[],cat:'Barchasi',f:'all',sort:'def',q:'',view:'shop',promo:null,cart:JSON.parse(localStorage.cart||'[]'),wish:JSON.parse(localStorage.wish||'[]')};
 let D=null,CI=0,CT=null;
 const CM={Yashil:'#15803d',Qora:'#111827',Oq:'#f8fafc',Kulrang:'#9ca3af',Bej:'#d6c3a5',Jigarrang:'#7c4a2d',Jigar:'#7c4a2d',"Ko'k":'#2563eb',Xaki:'#78716c',Zaytun:'#4d5a2a',Camo:'linear-gradient(135deg,#6b7280,#d1d5db,#374151)','Oq-qizil':'linear-gradient(90deg,#fff 50%,#dc2626 50%)',Kumush:'linear-gradient(135deg,#e5e7eb,#9ca3af)',Oltin:'linear-gradient(135deg,#fde68a,#d97706)',Katak:'repeating-linear-gradient(45deg,#374151 0 6px,#e5e7eb 6px 12px)',Aralash:'conic-gradient(#f43f5e,#facc15,#22c55e,#3b82f6,#f43f5e)'};

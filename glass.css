@@ -242,3 +242,5 @@ html body .agp::before{display:none}
 .a7trk span i{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.18)}
 .a7trk span.on{color:var(--tx);font-weight:600}.a7trk span.on i{background:linear-gradient(90deg,var(--bl),var(--cy))}
 .a7c{margin:6px 0;font-size:14px}.a7act{margin:8px 0 2px}
+
+.a7trk span small{font-size:11px;color:var(--mu);font-weight:400}

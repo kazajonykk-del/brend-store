@@ -1,5 +1,6 @@
 <?php
 require 'config.php';
+require_once __DIR__.'/auto.php';
 header('Content-Type: application/json; charset=utf-8');
 $a=$_GET['a']??'';
 $in=json_decode(file_get_contents('php://input'),true); if(!is_array($in))$in=$_POST;
@@ -33,6 +34,7 @@ case 'live':
   $n=(int)$pdo->query("SELECT COUNT(*) FROM orders WHERE DATE(created_at)=CURDATE() AND status<>'cancel'")->fetchColumn();
   out(['today'=>$n]);
 case 'track':
+  autoAdvance();
   $q=trim((string)($in['q']??''));$d=preg_replace('/\D/','',$q);if($d==='')fail('Buyurtma kodi yoki telefon raqamini kiriting');
   if(strlen($d)>=9){$s=$pdo->prepare('SELECT id,status,total,created_at FROM orders WHERE phone LIKE ? ORDER BY id DESC LIMIT 5');$s->execute(['%'.substr($d,-9)]);}
   else{$s=$pdo->prepare('SELECT id,status,total,created_at FROM orders WHERE id=?');$s->execute([(int)$d]);}
@@ -105,7 +107,7 @@ case 'product_import':
 case 'settings_get':
   xt2();$o=[];foreach($pdo->query('SELECT k,v FROM settings')->fetchAll() as $r)$o[$r['k']]=$r['v'];out($o);
 case 'settings_save':
-  need('admin');xt2();foreach(['tg','phone','hours','free','warrantyDays','brands','video','auto_approve'] as $k)if(isset($in[$k]))$pdo->prepare('INSERT INTO settings(k,v) VALUES(?,?) ON DUPLICATE KEY UPDATE v=VALUES(v)')->execute([$k,mb_substr(trim((string)$in[$k]),0,500)]);out(['ok'=>1]);
+  need('admin');xt2();foreach(['tg','phone','hours','free','warrantyDays','brands','video','auto_approve','auto_mode','auto_pack_min','auto_ship_min','auto_done_min','auto_courier'] as $k)if(isset($in[$k]))$pdo->prepare('INSERT INTO settings(k,v) VALUES(?,?) ON DUPLICATE KEY UPDATE v=VALUES(v)')->execute([$k,mb_substr(trim((string)$in[$k]),0,500)]);out(['ok'=>1]);
 case 'upload':
   need('admin');if(empty($_FILES['image']['tmp_name']))fail('Rasm tanlanmadi');$e=strtolower(pathinfo($_FILES['image']['name'],PATHINFO_EXTENSION));
   if(!in_array($e,['jpg','jpeg','png','webp']))fail('Rasm: jpg, png yoki webp');if($_FILES['image']['size']>6*1024*1024)fail('Rasm 6 MB dan oshmasin');
@@ -191,7 +193,7 @@ case 'order':
     if($pdo->inTransaction())$pdo->commit();tgNotify("Yangi buyurtma #$oid\n".(trim($in['name']??'')?:$u['name']).' · '.(trim($in['phone']??'')?:$u['phone'])."\nJami: ".number_format($sub-$d,0,'',' ')." so'm");out(['id'=>(int)$oid,'total'=>$sub-$d,'earned'=>$earn]);
   }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();fail($e->getMessage());}
 case 'orders':
-  $u=need('admin','seller','customer');
+  $u=need('admin','seller','customer');autoAdvance();
   if($u['role']==='seller'){$s=$pdo->prepare('SELECT DISTINCT o.* FROM orders o JOIN order_items i ON i.order_id=o.id JOIN products p ON p.id=i.product_id WHERE p.seller_id=? ORDER BY o.id DESC');$s->execute([$u['id']]);$o=$s->fetchAll();}
   elseif(isStaff($u))$o=$pdo->query('SELECT o.*,c.name courier FROM orders o LEFT JOIN users c ON c.id=o.courier_id ORDER BY o.id DESC')->fetchAll();
   else{$s=$pdo->prepare('SELECT o.*,c.name courier,c.phone courier_phone FROM orders o LEFT JOIN users c ON c.id=o.courier_id WHERE o.user_id=? ORDER BY o.id DESC');$s->execute([$u['id']]);$o=$s->fetchAll();}
@@ -199,11 +201,14 @@ case 'orders':
   out($o);
 case 'order_status':
   need('manager');$id=(int)$in['id'];$st=$in['status']??'';
-  if(!in_array($st,['new','shipping','done','cancel']))fail('Holat xato');
+  if(!in_array($st,['new','packing','shipping','done','cancel']))fail('Holat xato');
   $s=$pdo->prepare('SELECT status FROM orders WHERE id=?');$s->execute([$id]);$cur=$s->fetchColumn();
   if(!$cur)fail('Buyurtma topilmadi',404);if($cur=='cancel')fail('Bekor qilingan buyurtmani o\'zgartirib bo\'lmaydi');
   if($st=='cancel'){$s=$pdo->prepare('SELECT product_id,qty FROM order_items WHERE order_id=?');$s->execute([$id]);foreach($s->fetchAll() as $i)$pdo->prepare('UPDATE products SET stock=stock+? WHERE id=?')->execute([$i['qty'],$i['product_id']]);}
-  $pdo->prepare('UPDATE orders SET status=? WHERE id=?')->execute([$st,$id]);out(['ok'=>1]);
+  orderSet($id,$st);out(['ok'=>1]);
+case 'auto_run': // cron: */5 * * * * curl -s "https://SAYT/api.php?a=auto_run&token=AGENT_TOKEN"
+  if(!(AGENT_TOKEN!==''&&hash_equals(AGENT_TOKEN,(string)($_GET['token']??''))))need('manager');
+  out(autoAdvance());
 case 'stock':
   $u=need('seller','omborchi');if($u['role']==='seller'){$c=$pdo->prepare('SELECT COUNT(*) FROM products WHERE id=? AND seller_id=?');$c->execute([(int)$in['id'],$u['id']]);if(!(int)$c->fetchColumn())fail("Ruxsat yo'q",403);}
   $pdo->prepare('UPDATE products SET stock=GREATEST(0,stock+?) WHERE id=?')->execute([(int)$in['d'],(int)$in['id']]);out(['ok'=>1]);
@@ -225,7 +230,7 @@ case 'receive_list':
   foreach($r as &$x){if(!seesCost($u))unset($x['cost']);}
   out($r);
 case 'deliveries': // kuryer: yetkazish ro'yxati
-  $u=need('kuryer');
+  $u=need('kuryer');autoAdvance();
   $base='SELECT o.id,o.name,o.phone,o.address,o.total,o.status,o.courier_id,o.created_at,c.name courier FROM orders o LEFT JOIN users c ON c.id=o.courier_id WHERE ';
   if($u['role']==='kuryer'){$s=$pdo->prepare($base."(o.status='shipping' AND (o.courier_id=0 OR o.courier_id=?)) OR (o.status='done' AND o.courier_id=? AND DATE(o.delivered_at)=CURDATE()) ORDER BY o.id DESC");$s->execute([$u['id'],$u['id']]);$r=$s->fetchAll();}
   else $r=$pdo->query($base."o.status='shipping' OR (o.status='done' AND DATE(o.delivered_at)=CURDATE()) ORDER BY o.id DESC")->fetchAll();
