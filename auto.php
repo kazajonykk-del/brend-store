@@ -26,6 +26,7 @@ function orderSet($id,$st){
       'done'=>',delivered_at=COALESCE(delivered_at,NOW())'][$st]??'';
   $pdo->prepare("UPDATE orders SET status=?$x WHERE id=?")->execute([$st,$id]);
   if($st==='shipping')autoCourier($id);
+  tgUserNotify($id,$st);
 }
 
 /* Bitta o'tish: faqat hali o'sha holatda bo'lsa (ikki marta ishlamaydi) */
@@ -36,6 +37,7 @@ function autoStep($id,$from,$to,$msg){
   if(!$s->rowCount())return 0;
   if($to==='shipping')autoCourier($id);
   tgNotify("$msg #$id");
+  tgUserNotify($id,$to);
   return 1;
 }
 

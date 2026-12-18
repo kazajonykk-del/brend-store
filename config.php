@@ -24,6 +24,10 @@ $DB=[
   'user'=>env_value('DB_USER','root'),
   'pass'=>env_value('DB_PASS','')
 ];
+$https_=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')||(($_SERVER['HTTP_X_FORWARDED_PROTO']??'')==='https');
+// Telegram Web (brauzer ichidagi iframe) uchun COOKIE_SAMESITE_NONE=1 qo'ying (faqat https da)
+$ss_=($https_&&env_value('COOKIE_SAMESITE_NONE','0')==='1')?'None':'Lax';
+session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$https_,'httponly'=>true,'samesite'=>$ss_]);
 session_start();
 try{
   $pdo=new PDO("mysql:host={$DB['host']};dbname={$DB['name']};charset=utf8mb4",$DB['user'],$DB['pass'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
@@ -36,6 +40,7 @@ const PROMOS=['VIP10'=>['pct',10],'SALE20000'=>['fix',20000]];
 // Telegram, AI va virtual try-on kalitlari faqat .env faylida saqlanadi.
 define('TG_TOKEN',env_value('TG_TOKEN',''));
 define('TG_CHAT',env_value('TG_CHAT',''));
+define('SITE_URL',rtrim(env_value('SITE_URL',''),'/'));
 define('AI_PROVIDER',env_value('AI_PROVIDER','gemini'));
 define('AI_KEY',env_value('AI_KEY',''));
 define('AI_MODEL',env_value('AI_MODEL','gemini-3.5-flash-lite'));
@@ -94,6 +99,17 @@ if(empty($_SESSION['schema_v22'])){
       if(!$pdo->query("SHOW COLUMNS FROM orders LIKE '$c22'")->fetch())$pdo->exec("ALTER TABLE orders ADD `$c22` TIMESTAMP NULL DEFAULT NULL");
     $_SESSION['schema_v22']=1;
   }catch(Throwable $e22){}
+}
+
+// v23: Telegram Mini App: foydalanuvchini Telegram ID bilan bog'lash
+if(empty($_SESSION['schema_v23'])){
+  try{
+    if(!$pdo->query("SHOW COLUMNS FROM users LIKE 'tg_id'")->fetch()){
+      $pdo->exec("ALTER TABLE users ADD tg_id BIGINT NULL DEFAULT NULL");
+      $pdo->exec("ALTER TABLE users ADD UNIQUE INDEX tg_id_u (tg_id)");
+    }
+    $_SESSION['schema_v23']=1;
+  }catch(Throwable $e23){}
 }
 
 // XAMPP (localhost) da demo xodimlar o'zi yaratiladi, setup.php ni ochish shart emas.

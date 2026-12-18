@@ -1,5 +1,6 @@
 <?php
 require 'config.php';
+require_once __DIR__.'/tgbot.php';
 require_once __DIR__.'/auto.php';
 header('Content-Type: application/json; charset=utf-8');
 $a=$_GET['a']??'';
@@ -170,6 +171,17 @@ case 'login':
   if(!$u||!password_verify($in['pass']??'',$u['pass']))fail("Telefon yoki parol noto'g'ri",401);
   if($u['blocked'])fail('Hisob bloklangan',403);
   $_SESSION['uid']=(int)$u['id'];out(['user'=>me()]);
+case 'tg_login': // Telegram Mini App: imzo tekshiriladi, foydalanuvchi o'zi yaratiladi
+  $d=tgVerify((string)($in['initData']??''));if(!$d)fail('Telegram ma\'lumoti tasdiqlanmadi',401);
+  $tu=json_decode((string)($d['user']??''),true);$tid=(int)($tu['id']??0);if(!$tid)fail('Telegram foydalanuvchi topilmadi',401);
+  $s=$pdo->prepare('SELECT id,blocked FROM users WHERE tg_id=?');$s->execute([$tid]);$r=$s->fetch();
+  if(!$r){
+    $nm=trim(($tu['first_name']??'').' '.($tu['last_name']??''))?:'Telegram mijoz';
+    $pdo->prepare("INSERT INTO users(name,phone,address,pass,role,tg_id) VALUES(?,?,?,?,'customer',?)")->execute([mb_substr($nm,0,100),'tg'.$tid,'',password_hash(bin2hex(random_bytes(16)),PASSWORD_DEFAULT),$tid]);
+    $uid=(int)$pdo->lastInsertId();
+  }else{if($r['blocked'])fail('Hisob bloklangan',403);$uid=(int)$r['id'];}
+  session_regenerate_id(true);$_SESSION['uid']=$uid;
+  out(['user'=>me(),'start'=>(string)($d['start_param']??'')]);
 case 'logout': session_destroy();out(['ok'=>1]);
 case 'promo':
   $c=strtoupper(trim($in['code']??''));$p=promoGet($c);if(!$p)fail("Promokod topilmadi");out(['code'=>$c,'type'=>$p[0],'val'=>$p[1]]);
@@ -190,7 +202,7 @@ case 'order':
       $pdo->prepare('INSERT INTO order_items(order_id,product_id,title,size,color,qty,price) VALUES(?,?,?,?,?,?,?)')->execute([$oid,$p['id'],$p['name'],$it['size']??'',$it['color']??'',$q,$p['price']]);
       $pdo->prepare('UPDATE products SET stock=stock-? WHERE id=?')->execute([$q,$p['id']]);}
     xt();$earn=intdiv($sub-$d,10000);$pdo->prepare('INSERT INTO loyalty(user_id,pts) VALUES(?,?) ON DUPLICATE KEY UPDATE pts=GREATEST(0,pts-?+?)')->execute([$u['id'],max(0,$earn-$pu),$pu,$earn]);
-    if($pdo->inTransaction())$pdo->commit();tgNotify("Yangi buyurtma #$oid\n".(trim($in['name']??'')?:$u['name']).' · '.(trim($in['phone']??'')?:$u['phone'])."\nJami: ".number_format($sub-$d,0,'',' ')." so'm");out(['id'=>(int)$oid,'total'=>$sub-$d,'earned'=>$earn]);
+    if($pdo->inTransaction())$pdo->commit();tgNotify("Yangi buyurtma #$oid\n".(trim($in['name']??'')?:$u['name']).' · '.(trim($in['phone']??'')?:$u['phone'])."\nJami: ".number_format($sub-$d,0,'',' ')." so'm");tgUserNotify((int)$oid,'new');out(['id'=>(int)$oid,'total'=>$sub-$d,'earned'=>$earn]);
   }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();fail($e->getMessage());}
 case 'orders':
   $u=need('admin','seller','customer');autoAdvance();
@@ -243,7 +255,7 @@ case 'delivery_release':
 case 'delivery_done':
   $u=need('kuryer');$id=(int)($in['id']??0);$kr=$u['role']==='kuryer';
   $s=$pdo->prepare("UPDATE orders SET status='done',delivered_at=NOW() WHERE id=? AND status='shipping'".($kr?' AND courier_id=?':''));$s->execute($kr?[$id,$u['id']]:[$id]);
-  if(!$s->rowCount())fail('Avval buyurtmani «Olaman» bilan oling');tgNotify("Yetkazildi #$id · ".$u['name']);out(['ok'=>1]);
+  if(!$s->rowCount())fail('Avval buyurtmani «Olaman» bilan oling');tgNotify("Yetkazildi #$id · ".$u['name']);tgUserNotify($id,'done');out(['ok'=>1]);
 case 'order_courier': // menejer kuryer tayinlaydi
   need('manager');$cid=(int)($in['courier_id']??0);
   if($cid){$s=$pdo->prepare("SELECT COUNT(*) FROM users WHERE id=? AND role='kuryer' AND blocked=0");$s->execute([$cid]);if(!(int)$s->fetchColumn())fail('Kuryer topilmadi');}

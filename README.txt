@@ -145,3 +145,16 @@ Tizim vaqt bo'yicha o'zi o'tkazadi (cron shart emas: buyurtmalar ochilganda teks
 Mijoz "Buyurtmalarim" sahifasi har 20 soniyada o'zi yangilanadi, har bosqich vaqti ko'rinadi.
 Ixtiyoriy cron: */5 * * * * curl -s "https://SAYT/api.php?a=auto_run&token=AGENT_TOKEN" (sayt ochilmagan paytda ham ishlashi uchun).
 Baza o'zi yangilanadi (status ENUM + packed_at, shipped_at). Eski bazada hech narsa qilish shart emas.
+
+--- v23: Telegram Mini App ---
+Yangi fayllar: bot.php (webhook), tgbot.php (yordamchilar), tg.js (Mini App ichidagi interfeys).
+O'rnatish (faqat https saytda ishlaydi):
+ 1) BotFather: tokenni oling (agar tokenni birovga ko'rsatgan bo'lsangiz /revoke qiling). Tokenni FAQAT .env ga yozing: TG_TOKEN=...
+ 2) .env ga yozing: SITE_URL=https://sizning-sayt.uz   va   AGENT_TOKEN=uzun_maxfiy_qator
+ 3) Brauzerda bir marta oching: https://sizning-sayt.uz/bot.php?setup=1&key=AGENT_TOKEN
+    (webhook, "Do'kon" menyu tugmasi va /start /orders /help buyruqlari o'rnatiladi)
+ 4) Botga /start yozing: "Do'konni ochish" tugmasi chiqadi.
+Mini App ichida: Telegram orqali avtomatik kirish (imzo serverda tekshiriladi), pastki "Savat · N ta · summa" tugmasi
+ (savatda "Buyurtma berish"), orqaga tugmasi, tebranish, buyurtma holati o'zgarganda mijozga Telegramda xabar.
+Tovar havolasi: https://t.me/BOT_USERNAME/APP_NOMI?startapp=p12  (12 = tovar id) tovarni to'g'ridan-to'g'ri ochadi.
+Telegram Web (brauzer) ichida kirish ishlamasa: .env ga COOKIE_SAMESITE_NONE=1 (faqat https).
